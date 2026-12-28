@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Crisp focus rings for accessibility */
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Reusable button and input utility tokens inside @layer components
+   so Tailwind v4 utility classes (pl-10, bg-emerald-600, min-h-[38px], etc.)
+   properly override defaults. */
+@layer components {
+  .pl-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .pl-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
+    color: #0f172a;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .pl-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .pl-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    outline: none;
+  }
+
+  .pl-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 0.75rem;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 0.625rem 1.125rem;
+    transition: background-color 120ms ease;
+    cursor: pointer;
+  }
+
+  .pl-btn-primary:hover:not(:disabled) {
+    background-color: #4338ca;
+  }
+
+  .pl-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .pl-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 0.625rem 1.125rem;
+    transition: background-color 120ms ease, border-color 120ms ease;
+    cursor: pointer;
+  }
+
+  .pl-btn-secondary:hover:not(:disabled) {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  .pl-btn-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .pl-btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 38px;
+    border-radius: 0.625rem;
+    background-color: #16a34a;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.5rem 0.85rem;
+    transition: background-color 120ms ease;
+    cursor: pointer;
+  }
+
+  .pl-btn-whatsapp:hover {
+    background-color: #15803d;
+  }
+
+  /* Subtle roadmap.sh-inspired drafting blueprint canvas */
+  .pl-roadmap-canvas {
+    background-color: #ffffff;
+    background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+  }
+
+  /* Crisp tactile flowchart node box */
+  .pl-node-core {
+    background-color: #fef08a;
+    border: 2px solid #0f172a;
+    color: #0f172a;
+    box-shadow: 0 2px 0 #0f172a;
+  }
+
+  .pl-node-core:hover {
+    background-color: #fde047;
+    transform: translateY(-1px);
+  }
+
+  .pl-node-recommended {
+    background-color: #fffbeb;
+    border: 1.5px solid #334155;
+    color: #0f172a;
+    box-shadow: 0 1.5px 0 #94a3b8;
+  }
+
+  .pl-node-recommended:hover {
+    background-color: #fef3c7;
+    transform: translateY(-1px);
+  }
+
+  .pl-node-sub {
+    background-color: #f8fafc;
+    border: 1.5px dashed #64748b;
+    color: #1e293b;
+  }
+
+  .pl-node-sub:hover {
+    border-style: solid;
+    border-color: #4f46e5;
+    background-color: #eef2ff;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "parallellearn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ParallelLearn by Technopie Consultant Pvt. Ltd. — Free-tier MVP for Coaching Institutes, Schools & Personal Learners",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "lucide-react": "1.96.0",
+    "next": "15.5.31",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
