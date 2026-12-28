@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, X, LogOut } from "lucide-react";
 import { Logo } from "./Logo";
 import { QuickSearchModal } from "./QuickSearchModal";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 const NAV_LINKS = [
   { href: "/roadmaps", label: "Roadmaps" },
@@ -18,6 +19,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { user, displayName, avatarUrl, signOut } = useAuthUser();
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -29,6 +31,9 @@ export function Navbar() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const firstName = displayName.split(/\s+/)[0] || "Dashboard";
+  const initial = (firstName[0] ?? "U").toUpperCase();
 
   return (
     <>
@@ -62,18 +67,55 @@ export function Navbar() {
               </kbd>
             </button>
 
-            <Link
-              href="/auth"
-              className="hidden sm:inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-[38px] items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 whitespace-nowrap"
-            >
-              Start Free
-            </Link>
+            {user ? (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-900 hover:border-slate-900 hover:bg-white whitespace-nowrap"
+                >
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="h-6 w-6 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-bold text-white">
+                      {initial}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline max-w-[100px] truncate">
+                    {firstName}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  aria-label="Sign Out"
+                  title="Sign Out"
+                  className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/auth"
+                  className="hidden sm:inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-[38px] items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 whitespace-nowrap"
+                >
+                  Start Free
+                </Link>
+              </>
+            )}
+
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -133,13 +175,23 @@ export function Navbar() {
               >
                 Community
               </Link>
-              <Link
-                href="/auth"
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 bg-indigo-50"
-              >
-                Sign In
-              </Link>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 bg-rose-50 cursor-pointer"
+                >
+                  Sign Out ({firstName})
+                </button>
+              ) : (
+                <Link
+                  href="/auth"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 bg-indigo-50"
+                >
+                  Sign In
+                </Link>
+              )}
             </nav>
           </div>
         )}

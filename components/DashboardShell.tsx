@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   LogOut,
@@ -20,7 +20,7 @@ import {
 import { Logo } from "./Logo";
 import { DemoBanner } from "./DemoBanner";
 import { cn, isSupabaseConfigured } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
+import { useAuthUser } from "@/lib/useAuthUser";
 
 const CORE_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -50,18 +50,12 @@ const MOBILE_BAR = [
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const configured = isSupabaseConfigured();
+  const { user, displayName, email, avatarUrl, signOut } = useAuthUser();
+  const initial = (displayName[0] ?? "U").toUpperCase();
 
   async function handleSignOut() {
-    if (!configured) {
-      router.push("/");
-      return;
-    }
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/auth");
-    router.refresh();
+    await signOut();
   }
 
   return (
@@ -128,7 +122,28 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
 
-          <div className="border-t border-slate-100 p-3">
+          <div className="space-y-2 border-t border-slate-100 p-3">
+            {user && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-8 w-8 shrink-0 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                    {initial}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-slate-900">{displayName}</p>
+                  <p className="truncate text-[10.5px] text-slate-500">{email}</p>
+                </div>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={handleSignOut}

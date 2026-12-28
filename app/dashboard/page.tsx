@@ -18,6 +18,7 @@ import {
 import { ALL_ROADMAPS } from "@/lib/roadmapsData";
 import { CERTIFICATIONS_DATA } from "@/lib/certificationsData";
 import { PROJECTS_DATA } from "@/lib/coursesAndGuidesData";
+import { useAuthUser } from "@/lib/useAuthUser";
 import {
   computeStreakDays,
   getActivityLog,
@@ -33,6 +34,7 @@ import {
 import type { NodeStatus, RoadmapItem } from "@/types/learningHub";
 
 export default function DashboardPage() {
+  const { user, displayName: authName, email: authEmail } = useAuthUser();
   const [name, setName] = useState("Learner");
   const [roadmapProgress, setRoadmapProgress] = useState<Record<string, Record<string, NodeStatus>>>({});
   const [customRoadmaps, setCustomRoadmaps] = useState<RoadmapItem[]>([]);
@@ -52,6 +54,8 @@ export default function DashboardPage() {
     const mins = getStudyLogs().reduce((s, e) => s + e.minutes, 0);
     setHours(Math.round((mins / 60) * 10) / 10);
   }, []);
+
+  const welcomeName = user ? authName : name;
 
   const topicsDone = Object.values(roadmapProgress).reduce(
     (sum, m) => sum + Object.values(m).filter((s) => s === "done").length,
@@ -80,11 +84,18 @@ export default function DashboardPage() {
       {/* Welcome Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-yellow-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-900">
-            Personal Learning Workspace
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-yellow-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-900">
+              Personal Learning Workspace
+            </span>
+            {authEmail && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+                Signed in as {authEmail}
+              </span>
+            )}
+          </div>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Welcome back, {name}
+            Welcome back, {welcomeName}
           </h1>
           <p className="mt-0.5 text-sm text-slate-600">
             Stay consistent with your roadmap, capstone projects, certifications, and weekly study goals.
