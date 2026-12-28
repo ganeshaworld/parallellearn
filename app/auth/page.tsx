@@ -373,7 +373,15 @@ export default function AuthPage() {
             </div>
 
             <p className="mt-8 border-t border-slate-800 pt-4 text-[11px] text-slate-400">
-              ParallelLearn · A product by Technopie Consultant Pvt. Ltd.
+              ParallelLearn · A Product by Technopie Consultant Pvt. Ltd. ·{" "}
+              <a
+                href="https://www.technopie.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-yellow-300 hover:underline"
+              >
+                www.technopie.in
+              </a>
             </p>
           </aside>
 

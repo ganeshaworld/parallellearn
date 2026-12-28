@@ -20,6 +20,7 @@ import { Navbar } from "@/components/Navbar";
 import { HomeRoadmapPicker } from "@/components/HomeRoadmapPicker";
 import { HomeStudyPlanWidget } from "@/components/HomeStudyPlanWidget";
 import { HomePersonaSelector } from "@/components/HomePersonaSelector";
+import { TechnopieFooter } from "@/components/TechnopieFooter";
 import { ALL_ROADMAPS } from "@/lib/roadmapsData";
 
 const FACILITIES = [
@@ -75,7 +76,7 @@ const FACILITIES = [
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50">
       <Navbar />
 
       <main className="flex-1">
@@ -335,10 +336,10 @@ export default function LandingPage() {
                     <FileBadge2 className="h-5 w-5" />
                   </span>
                   <h3 className="mt-3.5 text-lg font-extrabold text-slate-900 group-hover:text-indigo-700">
-                    1-Page Proof Portfolio
+                    1-Page PDF Proof Portfolio
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    Auto-compiles tracked roadmap mastery, shipped GitHub projects, certifications, and streaks into a printable PDF resume proof card.
+                    Auto-compiles tracked roadmap mastery, shipped GitHub projects, certifications, and streaks into a downloadable PDF resume proof card.
                   </p>
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-indigo-700">
@@ -381,32 +382,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50 px-4 py-8 text-xs text-slate-600">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="text-center sm:text-left">
-            <p className="font-bold text-slate-900">
-              ParallelLearn — A product by Technopie Consultant Pvt. Ltd.
-            </p>
-            <p className="mt-0.5 text-slate-500">
-              Visual Roadmaps · Study Plans · Progress Tracking · Free-Tier Next.js &amp; Supabase
-            </p>
-          </div>
-          <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 font-semibold text-slate-600">
-            <Link href="/roadmaps" className="hover:text-slate-900">Roadmaps</Link>
-            <Link href="/comeback" className="hover:text-slate-900">Comeback Hub</Link>
-            <Link href="/diagnostic" className="hover:text-slate-900">Skill Check</Link>
-            <Link href="/portfolio" className="hover:text-slate-900">Portfolio</Link>
-            <Link href="/tracker" className="hover:text-slate-900">Tracker</Link>
-            <Link href="/projects" className="hover:text-slate-900">Projects</Link>
-            <Link href="/certifications" className="hover:text-slate-900">Certifications</Link>
-            <Link href="/courses" className="hover:text-slate-900">Courses</Link>
-            <Link href="/guides" className="hover:text-slate-900">Guides</Link>
-            <Link href="/tutor" className="hover:text-slate-900">AI Tutor</Link>
-            <Link href="/community" className="hover:text-slate-900">Community</Link>
-            <Link href="/dashboard" className="hover:text-indigo-600">Dashboard</Link>
-          </nav>
-        </div>
-      </footer>
+      <TechnopieFooter />
     </div>
   );
 }

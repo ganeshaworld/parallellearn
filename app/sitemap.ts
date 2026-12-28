@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { ALL_ROADMAPS } from "@/lib/roadmapsData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://parallelskills.vercel.app";
   const now = new Date();
 
   const staticRoutes = [

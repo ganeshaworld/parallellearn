@@ -32,8 +32,8 @@ export function Logo({ href = "/", compact = false, className }: LogoProps) {
           <span className="text-[17px] font-bold tracking-tight text-slate-900">
             Parallel<span className="text-indigo-600">Learn</span>
           </span>
-          <span className="text-[10px] font-medium tracking-wide text-slate-500">
-            by Technopie
+          <span className="text-[10px] font-semibold tracking-wide text-slate-500">
+            by <span className="text-indigo-600">Technopie</span>
           </span>
         </span>
       )}
