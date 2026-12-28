@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Lock, Mail, Sparkles } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { DemoBanner } from "@/components/DemoBanner";
@@ -11,35 +10,105 @@ import { isSupabaseConfigured } from "@/lib/utils";
 
 type AuthMode = "signin" | "signup" | "reset";
 
+function formatAuthError(raw: string): string {
+  const msg = raw.toLowerCase();
+  if (msg.includes("provider is not enabled") || msg.includes("unsupported provider")) {
+    return "Google Sign-In is not enabled in Supabase yet. Use Email & Password below (or enable Google under Supabase → Authentication → Providers).";
+  }
+  if (msg.includes("email not confirmed")) {
+    return "Please confirm your email address first! Check your inbox/spam folder, or click 'Resend confirmation email' below.";
+  }
+  if (msg.includes("rate limit") || msg.includes("too many requests")) {
+    return "Supabase email rate limit reached (free tier allows only a few emails/hour). Wait a few minutes or disable 'Confirm email' in Supabase → Authentication → Providers → Email for testing.";
+  }
+  if (msg.includes("invalid login credentials")) {
+    return "Invalid email or password. If you haven't created an account yet, switch to 'Create Account' — or check if your signup email still needs confirmation.";
+  }
+  if (msg.includes("user already registered") || msg.includes("already exists")) {
+    return "An account with this email already exists. Switch to 'Sign In' or use 'Forgot password?'.";
+  }
+  if (msg.includes("signups not allowed")) {
+    return "New signups are disabled in Supabase. Enable 'Allow new users to sign up' under Supabase → Authentication → Providers → Email.";
+  }
+  return raw;
+}
+
 export default function AuthPage() {
-  const router = useRouter();
   const configured = isSupabaseConfigured();
 
   const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [nextPath, setNextPath] = useState("/dashboard");
   const [loading, setLoading] = useState(false);
+  const [showResend, setShowResend] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get("next");
+    if (next && next.startsWith("/") && !next.startsWith("//")) {
+      setNextPath(next);
+    }
+    const cbError = params.get("error");
+    if (cbError) {
+      setError(
+        cbError === "auth_callback_failed"
+          ? "Verification link expired or invalid. Please sign in or request a new confirmation email."
+          : formatAuthError(cbError)
+      );
+    }
+  }, []);
+
   async function handleGoogleSignIn() {
     if (!configured) {
-      router.push("/dashboard");
+      window.location.assign("/dashboard");
       return;
     }
     setError(null);
+    setMessage(null);
     setLoading(true);
     try {
       const supabase = createClient();
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         },
       });
       if (oauthErr) throw oauthErr;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed.");
+      const raw = err instanceof Error ? err.message : "Google sign-in failed.";
+      setError(formatAuthError(raw));
+      setLoading(false);
+    }
+  }
+
+  async function handleResendConfirmation() {
+    if (!email.trim()) {
+      setError("Enter your email address above first.");
+      return;
+    }
+    setError(null);
+    setMessage(null);
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const { error: resendErr } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+      if (resendErr) throw resendErr;
+      setMessage("Confirmation email resent! Please check your inbox and spam folder.");
+      setShowResend(false);
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "Could not resend confirmation email.";
+      setError(formatAuthError(raw));
+    } finally {
       setLoading(false);
     }
   }
@@ -48,9 +117,10 @@ export default function AuthPage() {
     e.preventDefault();
     setError(null);
     setMessage(null);
+    setShowResend(false);
 
     if (!configured) {
-      router.push("/dashboard");
+      window.location.assign("/dashboard");
       return;
     }
 
@@ -65,41 +135,60 @@ export default function AuthPage() {
 
       if (mode === "reset") {
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
         });
         if (resetErr) throw resetErr;
-        setMessage("Password reset link sent! Please check your email inbox.");
+        setMessage("Password reset link sent! Check your email inbox and spam folder.");
         setMode("signin");
       } else if (mode === "signin") {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
-        if (signInError) throw signInError;
-        router.push("/dashboard");
-        router.refresh();
+        if (signInError) {
+          if (signInError.message.toLowerCase().includes("email not confirmed")) {
+            setShowResend(true);
+          }
+          throw signInError;
+        }
+        if (data.session) {
+          // Full navigation guarantees fresh SSR auth cookies reach Next.js middleware
+          window.location.assign(nextPath);
+          return;
+        }
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           },
         });
         if (signUpError) throw signUpError;
 
         if (data.session) {
-          router.push("/dashboard");
-          router.refresh();
-        } else {
-          setMessage(
-            "Account created! Check your email inbox to confirm your address, then sign in."
+          window.location.assign(nextPath);
+          return;
+        }
+
+        // Supabase returns identities: [] when signup email already exists & confirm email is enabled
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setError(
+            "An account with this email already exists. Switch to 'Sign In' or click 'Forgot password?'."
           );
           setMode("signin");
+          return;
         }
+
+        setShowResend(true);
+        setMessage(
+          "Account created! Check your inbox (and spam folder) for the confirmation link before signing in."
+        );
+        setMode("signin");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed. Please try again.");
+      const raw = err instanceof Error ? err.message : "Authentication failed. Please try again.";
+      setError(formatAuthError(raw));
     } finally {
       setLoading(false);
     }
@@ -163,10 +252,10 @@ export default function AuthPage() {
             <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3.5 text-xs text-indigo-900">
               <p className="flex items-center gap-1.5 font-semibold">
                 <Sparkles className="h-4 w-4 text-indigo-600" />
-                Supabase not connected yet — Demo Mode ready!
+                Local Mode active — no account required!
               </p>
               <Link href="/dashboard" className="pl-btn-primary mt-3 w-full text-sm">
-                Open Demo Dashboard
+                Open Learning Dashboard
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -240,15 +329,26 @@ export default function AuthPage() {
             )}
 
             {error && (
-              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-700">
                 {error}
               </p>
             )}
 
             {message && (
-              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-800">
                 {message}
               </p>
+            )}
+
+            {showResend && configured && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleResendConfirmation}
+                className="w-full text-center text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
+              >
+                Resend confirmation email
+              </button>
             )}
 
             <button type="submit" disabled={loading} className="pl-btn-primary w-full">
@@ -275,10 +375,7 @@ export default function AuthPage() {
 
           <p className="mt-5 text-center text-xs text-slate-500">
             Want to explore without an account? Open{" "}
-            <Link
-              href="/roadmaps"
-              className="font-semibold text-indigo-600 hover:underline"
-            >
+            <Link href="/roadmaps" className="font-semibold text-indigo-600 hover:underline">
               all 94 roadmaps
             </Link>
             .
