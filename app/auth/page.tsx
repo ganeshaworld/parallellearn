@@ -93,6 +93,7 @@ export default function AuthPage() {
   const [nextPath, setNextPath] = useState("/dashboard");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [showResend, setShowResend] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -116,7 +117,25 @@ export default function AuthPage() {
           : formatAuthError(cbError)
       );
     }
-  }, []);
+
+    // Check public Supabase Auth settings so users never hit a raw 400 JSON page
+    if (configured) {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+      const key =
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+      if (url && key) {
+        fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((settings: { external?: { google?: boolean } } | null) => {
+            if (settings?.external && typeof settings.external.google === "boolean") {
+              setGoogleEnabled(settings.external.google);
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  }, [configured]);
 
   async function handleGoogleSignIn() {
     if (!configured) {
@@ -125,6 +144,12 @@ export default function AuthPage() {
     }
     setError(null);
     setMessage(null);
+    if (googleEnabled === false) {
+      setError(
+        "Google Sign-In is still turned OFF in Supabase. Enable it once under Supabase Dashboard → Authentication → Providers → Google (add your Google OAuth Client ID & Secret). Until then, you can sign in with your Gmail & Password below."
+      );
+      return;
+    }
     setGoogleLoading(true);
     try {
       const supabase = createClient();
